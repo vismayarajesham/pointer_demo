@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PointBoard | Tasks, Work Uploads, Fundraising and Leaderboard</title>
+<meta name="claude:search" content="PointBoard is a demo platform for NGO intern programmes. The home page shows current tasks, points for activities, fundraising campaigns and a leaderboard. Students sign in and upload work for tasks. Coordinators review work, award points, and edit tasks, points rules and campaigns. Also known as an intern portal or gamified volunteer dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f4fb; --surface:#ffffff; --ink:#1d1a3a; --muted:#5d5a80; --accent:#5b3fd6; --accent-ink:#ffffff;
+  --warm:#e8772e; --ok:#14935f; --bad:#d64545; --line:#dddaf0; --chip:#ebe7ff; --band:#1d1a3a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f0d22; --surface:#191636; --ink:#ecebfb; --muted:#a29fc9; --accent:#a592ff; --accent-ink:#0f0d22;
+    --ok:#4cd39a; --bad:#ff7b7b; --line:#2c2859; --chip:#252050; --band:#241f52;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f0d22; --surface:#191636; --ink:#ecebfb; --muted:#a29fc9; --accent:#a592ff; --accent-ink:#0f0d22;
+  --ok:#4cd39a; --bad:#ff7b7b; --line:#2c2859; --chip:#252050; --band:#241f52;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;font-size:16px}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px;border-radius:6px}
+a{color:var(--accent)}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px 40px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{font-weight:800;font-size:1.5rem;letter-spacing:-.02em}.brand span{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+nav a{font-weight:700;text-decoration:none}
+h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:8px 0;letter-spacing:-.02em}
+h2{font-size:1.35rem;margin:30px 0 10px}h3{margin:0 0 4px;font-size:1.05rem}
+.sub{color:var(--muted);max-width:42em;margin:0 0 12px}
+.hero{background:var(--band);color:#f4f2ff;border-radius:20px;padding:clamp(22px,5vw,40px);margin-bottom:6px}
+.hero .sub{color:#c9c4ee}
+.hero .btn{background:#fff;color:#1d1a3a}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.grid{display:grid;gap:12px}@media(min-width:700px){.grid.c2{grid-template-columns:1fr 1fr}}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}.btn.sm{padding:5px 11px;font-size:.88rem}
+.btn.bad{background:var(--bad);color:#fff}
+label{display:grid;gap:4px;font-weight:700;font-size:.9rem;margin-bottom:10px}
+input,select,textarea{color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+textarea{min-height:80px;resize:vertical}
+.meta{color:var(--muted);font-size:.9rem}
+.badge{font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--chip)}
+.badge.approved{background:var(--ok);color:#fff}.badge.rejected{background:var(--bad);color:#fff}
+.pts{font-weight:800;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tab{font-weight:700;cursor:pointer;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:7px 15px}
+.tab[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:1.6rem;line-height:1.1}.stat span{color:var(--muted);font-size:.86rem}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lb li{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--surface)}
+.lb .me{border-color:var(--accent);background:var(--chip)}
+.rk{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:800}
+.r1 .rk{background:#f3c64a;color:#3a2a00}.r2 .rk{background:#cfd4de;color:#222a38}.r3 .rk{background:#d9a06a;color:#3a2000}
+.msg{margin:8px 0}.msg.bad{color:var(--bad);font-weight:700}.msg.ok{color:var(--ok);font-weight:700}
+.warn{background:var(--chip);border-radius:12px;padding:12px 14px;font-size:.92rem;margin-bottom:12px}
+.out{white-space:pre-wrap;background:var(--bg);border:2px dashed var(--line);border-radius:12px;padding:14px 16px;margin:8px 0 12px;min-height:80px}
+.shot{max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--line);margin:6px 0}
+details{margin-bottom:10px}summary{cursor:pointer;font-weight:700}
+footer{color:var(--muted);font-size:.86rem;padding-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">Point<span>Board</span></div><nav id="nav"></nav></header>
+<main id="main"></main>
+<footer>PointBoard is a concept platform built with AI as a learning project. This demo saves everything only in your own browser, and sign-in is not secure, so use a made-up PIN and only a first name or nickname.</footer>
+</div>
+<script>
+(function(){
+  function h(t,a,k){var e=document.createElement(t);a=a||{};for(var x in a){if(x==="text"){e.textContent=a[x];}else if(x==="on"){for(var ev in a.on){e.addEventListener(ev,a.on[ev]);}}else if(x in e&&x!=="list"){e[x]=a[x];}else{e.setAttribute(x,a[x]);}}(k||[]).forEach(function(c){if(c!=null&&c!==false){e.appendChild(typeof c==="string"?document.createTextNode(c):c);}});return e;}
+  function $(s){return document.querySelector(s);}
+  var NS="pb3-";
+  function ld(k,d){try{var r=localStorage.getItem(NS+k);if(r){return JSON.parse(r);}}catch(e){}return d;}
+  function sv(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true;}catch(e){return false;}}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function hs(s){var x=5381;for(var i=0;i<s.length;i++){x=((x<<5)+x+s.charCodeAt(i))>>>0;}return String(x);}
+  function fmt(ts){return new Date(ts).toLocaleDateString(undefined,{day:"numeric",month:"short"});}
+  function okUrl(u){return !u||/^https:\/\//i.test(u);}
+  function msg(el,t,c){el.className="msg "+(c||"");el.textContent=t;}
+
+  var D={users:ld("users",[]),tasks:ld("tasks",null),rules:ld("rules",null),funds:ld("funds",null),subs:ld("subs",[]),awards:ld("awards",null)};
+  var sess=ld("sess",null);
+  if(!D.tasks){D.tasks=[
+    {id:uid(),title:"Personal profile website",description:"Build your own profile website with AI tools, publish it and share the live link.",due:"",points:50,bonus:50,active:true},
+    {id:uid(),title:"Website review and improvements",description:"Visit the organisation website and write clear, practical suggestions to improve it.",due:"",points:50,bonus:50,active:true},
+    {id:uid(),title:"Build a complete website",description:"Create a multi-section website for any domain using an AI tool. Submit the link or screenshots.",due:"",points:50,bonus:50,active:true},
+    {id:uid(),title:"More tasks coming soon",description:"New tasks are added by coordinators. Check back often and keep earning points.",due:"",points:50,bonus:50,active:true}];}
+  if(!D.rules){D.rules=[{id:uid(),name:"Vote in a poll",points:5},{id:uid(),name:"Follow on social media",points:5},{id:uid(),name:"Discussion participation",points:15},{id:uid(),name:"Complete a task",points:50},{id:uid(),name:"Complete a task and share it online",points:100},{id:uid(),name:"Best task performance",points:100}];}
+  if(!D.funds){D.funds=[{id:uid(),title:"Example fundraising campaign",description:"Replace this with a real campaign. Coordinators can edit this text and add the donation link.",link:"",active:true}];}
+  if(!D.awards){D.awards=[];var t0=Date.now()-5*864e5;[["Asha",130],["Rahul",100],["Meera",80],["Kiran",50]].forEach(function(a,i){D.awards.push({id:uid(),who:a[0],points:a[1],reason:"Sample data",ts:t0+i*36e5,sample:true});});}
+  function save(){var ok=true;Object.keys(D).forEach(function(k){if(!sv(k,D[k])){ok=false;}});sv("sess",sess);return ok;}
+  function totals(){var m={};D.awards.forEach(function(a){var k=a.who.toLowerCase();if(!m[k]){m[k]={who:a.who,pts:0};}m[k].pts+=a.points;});
+    D.users.forEach(function(u){if(u.role==="student"&&!m[u.name.toLowerCase()]){m[u.name.toLowerCase()]={who:u.name,pts:0};}});
+    return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.pts-a.pts||a.who.localeCompare(b.who);});}
+  function rankOf(all,p){return 1+all.filter(function(o){return o.pts>p.pts;}).length;}
+  function board(limit){
+    var all=totals(),ul=h("ol",{className:"lb"}),list=limit?all.slice(0,limit):all;
+    list.forEach(function(p){var rk=rankOf(all,p),me=sess&&sess.name.toLowerCase()===p.who.toLowerCase();
+      ul.appendChild(h("li",{className:(me?"me ":"")+(rk<=3?"r"+rk:"")},[h("div",{className:"rk",text:String(rk)}),h("span",{text:p.who+(me?" (you)":"")}),h("span",{className:"pts",text:p.pts+" pts"})]));});
+    if(!list.length){ul.appendChild(h("li",{text:"No points yet."}));}
+    return ul;
+  }
+
+  var main=$("#main");
+  function nav(){
+    var n=$("#nav");n.innerHTML="";
+    n.appendChild(h("a",{href:"#home",text:"Home"}));
+    if(sess){n.appendChild(h("a",{href:"#app",text:sess.role==="coord"?"Coordinator":"My work"}));
+      n.appendChild(h("button",{type:"button",className:"btn alt sm",text:"Sign out ("+sess.name+")",on:{click:function(){sess=null;save();location.hash="home";route();}}}));}
+    else{n.appendChild(h("a",{href:"#login",className:"btn sm",text:"Sign in"}));}
+  }
+  function route(){
+    nav();main.innerHTML="";var p=(location.hash||"#home").slice(1);
+    if(p==="login"&&!sess){return loginView();}
+    if(p==="app"){if(!sess){location.hash="login";return;}return appView();}
+    homeView();
+  }
+  window.addEventListener("hashchange",route);
+
+  function homeView(){
+    main.appendChild(h("div",{className:"hero"},[h("h1",{text:"Do real tasks. Show your work. Earn points."}),
+      h("p",{className:"sub",text:"Interns complete tasks, upload their work for review and climb the leaderboard. Coordinators review the work and manage tasks, points and campaigns."}),
+      h("a",{href:sess?"#app":"#login",className:"btn",text:sess?"Go to my dashboard":"Sign in to upload work"})]));
+    main.appendChild(h("h2",{text:"Current tasks"}));
+    var tl=h("div",{className:"grid"});
+    D.tasks.filter(function(t){return t.active;}).forEach(function(t){tl.appendChild(h("div",{className:"card"},[h("h3",{text:t.title}),
+      h("p",{className:"meta",text:(t.due?"Due "+t.due+" | ":"")+t.points+" points, +"+t.bonus+" if you also share it on social media"}),h("p",{text:t.description})]));});
+    main.appendChild(tl);
+    main.appendChild(h("h2",{text:"Points for activities"}));
+    var rl=h("div",{className:"grid c2"});
+    D.rules.forEach(function(r){rl.appendChild(h("div",{className:"card row"},[h("span",{className:"pts",text:"+"+r.points}),h("span",{text:r.name})]));});
+    main.appendChild(rl);
+    main.appendChild(h("h2",{text:"Fundraising"}));
+    var fl=h("div",{className:"grid"});
+    D.funds.filter(function(f){return f.active;}).forEach(function(f){fl.appendChild(h("div",{className:"card"},[h("h3",{text:f.title}),h("p",{text:f.description}),
+      f.link&&okUrl(f.link)?h("a",{href:f.link,target:"_blank",rel:"noopener",className:"btn sm",text:"Support this campaign"}):h("span",{className:"meta",text:"Donation link coming soon"})]));});
+    if(!fl.children.length){fl.appendChild(h("p",{className:"meta",text:"No active campaigns right now."}));}
+    main.appendChild(fl);
+    main.appendChild(h("h2",{text:"Leaderboard"}));main.appendChild(board(5));
+  }
+
+  function loginView(){
+    var nm=h("input",{type:"text",maxLength:30,autocomplete:"off"}),pin=h("input",{type:"password",maxLength:4,inputMode:"numeric",placeholder:"4 digits"}),
+        rs=h("select",{},[h("option",{value:"student",text:"Student or intern"}),h("option",{value:"coord",text:"Coordinator"})]),ms=h("p",{className:"msg"});
+    main.appendChild(h("h1",{text:"Sign in"}));
+    main.appendChild(h("div",{className:"card"},[h("div",{className:"warn",text:"Demo only: accounts live in this browser and are not secure. Use a made-up PIN and a first name or nickname. A new name creates a new account."}),
+      h("label",{},["Name",nm]),h("label",{},["PIN",pin]),h("label",{},["I am a",rs]),
+      h("button",{type:"button",className:"btn",text:"Sign in or create account",on:{click:function(){
+        var n=nm.value.trim(),p=pin.value;
+        if(!n||!/^[0-9]{4}$/.test(p)){msg(ms,"Enter a name and a 4-digit PIN.","bad");return;}
+        var u=D.users.filter(function(x){return x.name.toLowerCase()===n.toLowerCase();})[0];
+        if(u){if(u.pin!==hs(p)||u.role!==rs.value){msg(ms,"That name exists with a different PIN or role.","bad");return;}}
+        else{u={name:n,pin:hs(p),role:rs.value};D.users.push(u);}
+        sess={name:u.name,role:u.role};save();location.hash="app";route();
+      }}}),ms]));
+  }
+
+  var TABS={student:[["dash","My dashboard"],["tasks","Tasks and uploads"],["post","Post writer"],["board","Leaderboard"]],
+            coord:[["review","Review work"],["tasks","Tasks"],["rules","Points rules"],["funds","Fundraising"],["board","Leaderboard"],["impact","Impact report"]]};
+  function appView(){
+    main.appendChild(h("h1",{text:sess.role==="coord"?"Coordinator dashboard":"Hello, "+sess.name}));
+    var bar=h("div",{className:"tabs"}),view=h("div",{id:"view"});main.appendChild(bar);main.appendChild(view);
+    var list=TABS[sess.role];
+    list.forEach(function(t){bar.appendChild(h("button",{type:"button",className:"tab","data-t":t[0],text:t[1],on:{click:function(){show(t[0]);}}}));});
+    show(list[0][0]);
+  }
+  function show(k){
+    document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-t")===k?"true":"false");});
+    var v=$("#view");v.innerHTML="";V[(sess.role==="coord"?"c_":"s_")+k](v);
+  }
+  function stat(n,l){return h("div",{className:"stat"},[h("b",{text:String(n)}),h("span",{text:l})]);}
+  function myName(s){return s.who.toLowerCase()===sess.name.toLowerCase();}
+  var V={};
+
+  V.s_dash=function(v){
+    var all=totals(),me=all.filter(function(p){return p.who.toLowerCase()===sess.name.toLowerCase();})[0]||{pts:0};
+    var mine=D.subs.filter(myName).sort(function(a,b){return b.ts-a.ts;});
+    v.appendChild(h("div",{className:"stats"},[stat(me.pts,"My points"),stat("#"+rankOf(all,me),"My rank"),stat(mine.length,"Work submitted")]));
+    v.appendChild(h("h2",{text:"My submissions"}));
+    mine.forEach(function(s){var t=D.tasks.filter(function(x){return x.id===s.taskId;})[0];
+      v.appendChild(h("div",{className:"card"},[h("h3",{text:t?t.title:"Task"}),h("span",{className:"badge "+s.status,text:s.status}),h("p",{className:"meta",text:fmt(s.ts)})]));});
+    if(!mine.length){v.appendChild(h("p",{className:"meta",text:"You have not submitted any work yet."}));}
+    v.appendChild(h("button",{type:"button",className:"btn",text:"Upload work for a task",on:{click:function(){show("tasks");}}}));
+  };
+
+  V.s_tasks=function(v){
+    v.appendChild(h("p",{className:"sub",text:"Submit a link, a screenshot image, or both. Images must be under 300 KB. A coordinator reviews your work and awards the points."}));
+    var busy={};D.subs.filter(myName).forEach(function(s){if(s.status!=="rejected"){busy[s.taskId]=s.status;}});
+    D.tasks.filter(function(t){return t.active;}).forEach(function(t){
+      if(busy[t.id]){v.appendChild(h("div",{className:"card"},[h("h3",{text:t.title}),h("span",{className:"badge "+busy[t.id],text:busy[t.id]})]));return;}
+      var link=h("input",{type:"url",placeholder:"https://"}),post=h("input",{type:"url",placeholder:"https:// (adds +"+t.bonus+" points when approved)"}),
+          file=h("input",{type:"file",accept:"image/png,image/jpeg,image/webp"}),note=h("textarea",{maxLength:300}),ms=h("p",{className:"msg"});
+      function finish(img){
+        D.subs.push({id:uid(),taskId:t.id,who:sess.name,link:link.value.trim(),post:post.value.trim(),note:note.value.trim(),img:img,status:"pending",ts:Date.now()});
+        if(!save()){D.subs.pop();msg(ms,"Browser storage is full. Use a smaller image.","bad");return;}
+        v.innerHTML="";V.s_tasks(v);
+      }
+      var go=h("button",{type:"button",className:"btn",text:"Submit work",on:{click:function(){
+        if(!okUrl(link.value.trim())||!okUrl(post.value.trim())){msg(ms,"Links must start with https://","bad");return;}
+        var f=file.files[0];
+        if(!link.value.trim()&&!f){msg(ms,"Add a link or a screenshot.","bad");return;}
+        if(f){if(f.size>307200){msg(ms,"The image must be under 300 KB.","bad");return;}
+          var r=new FileReader();r.onload=function(){finish(r.result);};r.onerror=function(){msg(ms,"Could not read the file.","bad");};r.readAsDataURL(f);}
+        else{finish("");}
+      }}});
+      v.appendChild(h("details",{className:"card"},[h("summary",{text:t.title+" ("+t.points+" pts)"}),h("p",{className:"meta",text:t.description}),
+        h("label",{},["Link to your work",link]),h("label",{},["Or upload a screenshot (png, jpg or webp)",file]),h("label",{},["Link to your social media post (optional)",post]),h("label",{},["Notes",note]),go,ms]));
+    });
+  };
+
+  V.s_post=function(v){
+    var org=h("input",{type:"text",maxLength:60,placeholder:"The group you are posting about"}),tone=h("select",{},[h("option",{value:"pro",text:"Professional"}),h("option",{value:"friendly",text:"Friendly"}),h("option",{value:"short",text:"Short and simple"})]);
+    var w=h("input",{type:"text",maxLength:140,placeholder:"For example: built a profile website with AI tools"}),lk=h("input",{type:"url",placeholder:"https://"}),out=h("div",{className:"out",text:"Your post will appear here."});
+    v.appendChild(h("div",{className:"card"},[h("h3",{text:"Post writer"}),h("label",{},["Organisation name",org]),h("label",{},["Tone",tone]),h("label",{},["What did you do?",w]),h("label",{},["Link (optional)",lk]),
+      h("button",{type:"button",className:"btn",text:"Write my post",on:{click:function(){
+        var o=org.value.trim(),x=w.value.trim()||"completed my latest task",l=lk.value.trim()?"\n\nLink: "+lk.value.trim():"",s;
+        if(tone.value==="pro"){s="I am pleased to share that I have "+x+".\n\nThis task helped me build practical skills and understand how the work supports real people."+l+(o?"\n\nThank you to "+o+" for the opportunity.":"")+"\n\n#Volunteering #Internship #Learning #Community";}
+        else if(tone.value==="friendly"){s="Task done! I just "+x+" and learned a lot along the way."+l+(o?"\n\nBig thanks to "+o+" for the chance to be part of this. Onto the next one!":"\n\nOnto the next one!")+"\n\n#Volunteering #Learning #Teamwork";}
+        else{s="Completed: "+x+"."+l+(o?"\nThank you, "+o+".":"")+"\n\n#Volunteering #Learning";}
+        out.textContent=s;}}}),out,
+      h("button",{type:"button",className:"btn alt",text:"Copy post",on:{click:function(e){var b=e.target;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out.textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy post";},1500);},function(){b.textContent="Copy not allowed";});}}}}),
+      h("p",{className:"meta",text:"On LinkedIn, type @ and pick the organisation from the list so the tag turns blue."})]));
+  };
+  V.s_board=function(v){v.appendChild(board());};
+
+  V.c_review=function(v){
+    var pend=D.subs.filter(function(s){return s.status==="pending";});
+    v.appendChild(h("h2",{text:"Waiting for review ("+pend.length+")"}));
+    pend.forEach(function(s){
+      var t=D.tasks.filter(function(x){return x.id===s.taskId;})[0]||{title:"Task",points:0,bonus:0},pts=t.points+(s.post?t.bonus:0);
+      var kids=[h("h3",{text:t.title}),h("p",{className:"meta",text:s.who+" | "+fmt(s.ts)})];
+      if(s.note){kids.push(h("p",{text:s.note}));}
+      if(s.link&&okUrl(s.link)){kids.push(h("p",{},[h("a",{href:s.link,target:"_blank",rel:"noopener",text:"Open submitted link"})]));}
+      if(s.post&&okUrl(s.post)){kids.push(h("p",{},[h("a",{href:s.post,target:"_blank",rel:"noopener",text:"Open social media post"})]));}
+      if(s.img){kids.push(h("img",{src:s.img,className:"shot",alt:"Screenshot submitted by "+s.who}));}
+      function rv(ok){return function(){s.status=ok?"approved":"rejected";if(ok){D.awards.push({id:uid(),who:s.who,points:pts,reason:t.title,ts:Date.now()});}save();v.innerHTML="";V.c_review(v);};}
+      kids.push(h("div",{className:"row"},[h("button",{type:"button",className:"btn sm",text:"Approve (+"+pts+")",on:{click:rv(true)}}),h("button",{type:"button",className:"btn alt sm",text:"Reject",on:{click:rv(false)}})]));
+      v.appendChild(h("div",{className:"card"},kids));
+    });
+    if(!pend.length){v.appendChild(h("p",{className:"meta",text:"Nothing waiting. Great job."}));}
+  };
+
+  function editList(key,cols,blank){
+    var wrap=h("div");
+    function card(row,isNew){
+      var ins={},ms=h("p",{className:"msg"}),c=h("div",{className:"card"}),armed=false;
+      cols.forEach(function(col){var i=col.t==="bool"?h("input",{type:"checkbox",checked:!!row[col.k]}):h("input",{type:col.t,value:row[col.k]==null?"":row[col.k]});ins[col.k]=i;c.appendChild(h("label",{},[col.l,i]));});
+      function vals(){var o={};cols.forEach(function(col){var i=ins[col.k],x=col.t==="bool"?i.checked:i.value.trim();
+        if(col.t==="number"){x=parseInt(x,10);if(!(x>=0)){throw new Error(col.l+" must be a number.");}}
+        if(col.t==="url"&&x&&!okUrl(x)){throw new Error("Links must start with https://");}
+        if(col.req&&x===""){throw new Error(col.l+" is required.");}o[col.k]=x;});return o;}
+      var del=isNew?null:h("button",{type:"button",className:"btn bad sm",text:"Delete",on:{click:function(){
+        if(!armed){armed=true;del.textContent="Click again to confirm";setTimeout(function(){armed=false;del.textContent="Delete";},3000);return;}
+        D[key]=D[key].filter(function(r){return r.id!==row.id;});save();draw();}}});
+      c.appendChild(h("div",{className:"row"},[h("button",{type:"button",className:"btn sm",text:isNew?"Add":"Save",on:{click:function(){
+        try{var o=vals();if(isNew){o.id=uid();D[key].push(o);save();draw();}else{Object.assign(row,o);save();msg(ms,"Saved.","ok");}}catch(e){msg(ms,e.message,"bad");}}}}),del]));
+      c.appendChild(ms);return c;
+    }
+    function draw(){wrap.innerHTML="";wrap.appendChild(h("h3",{text:"Add new"}));wrap.appendChild(card(Object.assign({},blank),true));wrap.appendChild(h("h3",{text:"Existing"}));D[key].forEach(function(r){wrap.appendChild(card(r,false));});}
+    draw();return wrap;
+  }
+  V.c_tasks=function(v){v.appendChild(editList("tasks",[{k:"title",l:"Task title",t:"text",req:1},{k:"description",l:"Description",t:"text"},{k:"due",l:"Deadline",t:"date"},{k:"points",l:"Points",t:"number",req:1},{k:"bonus",l:"Bonus points for sharing on social media",t:"number",req:1},{k:"active",l:"Visible to students",t:"bool"}],{title:"",description:"",due:"",points:50,bonus:50,active:true}));};
+  V.c_rules=function(v){v.appendChild(editList("rules",[{k:"name",l:"Activity",t:"text",req:1},{k:"points",l:"Points",t:"number",req:1}],{name:"",points:10}));};
+  V.c_funds=function(v){v.appendChild(editList("funds",[{k:"title",l:"Campaign title",t:"text",req:1},{k:"description",l:"Description",t:"text"},{k:"link",l:"Donation or campaign link (https)",t:"url"},{k:"active",l:"Visible on the home page",t:"bool"}],{title:"",description:"",link:"",active:true}));};
+
+  V.c_board=function(v){
+    v.appendChild(board());
+    var who=h("input",{type:"text",maxLength:40}),pts=h("input",{type:"number",value:10}),why=h("input",{type:"text",maxLength:80,placeholder:"For example: Discussion participation"}),ms=h("p",{className:"msg"});
+    v.appendChild(h("h2",{text:"Give points manually"}));
+    v.appendChild(h("div",{className:"card"},[h("label",{},["Student name",who]),h("label",{},["Points (negative removes points)",pts]),h("label",{},["Reason",why]),
+      h("div",{className:"row"},[h("button",{type:"button",className:"btn",text:"Add points",on:{click:function(){var n=parseInt(pts.value,10),w=who.value.trim();
+        if(!w||!n||!why.value.trim()){msg(ms,"Enter a name, points and a reason.","bad");return;}
+        var k=totals().filter(function(p){return p.who.toLowerCase()===w.toLowerCase();})[0];if(k){w=k.who;}
+        D.awards.push({id:uid(),who:w,points:n,reason:why.value.trim(),ts:Date.now()});save();v.innerHTML="";V.c_board(v);}}}),
+        h("button",{type:"button",className:"btn alt",text:"Clear sample data",on:{click:function(){D.awards=D.awards.filter(function(a){return !a.sample;});save();v.innerHTML="";V.c_board(v);}}})]),ms]));
+  };
+
+  V.c_impact=function(v){
+    var done=D.subs.filter(function(s){return s.status==="approved";}).length;
+    var per=h("input",{type:"text",maxLength:40,placeholder:"For example: December 2026"}),t=h("input",{type:"number",min:0,value:done}),vo=h("input",{type:"number",min:0,value:totals().length}),hr=h("input",{type:"number",min:0}),re=h("input",{type:"number",min:0}),out=h("div",{className:"out",text:"Your summary will appear here."});
+    function nv(i){var x=parseFloat(i.value);return isFinite(x)&&x>=0?x:null;}
+    v.appendChild(h("div",{className:"card"},[h("h3",{text:"Impact report"}),h("label",{},["Reporting period",per]),h("label",{},["Tasks completed (approved work)",t]),h("label",{},["Active participants",vo]),h("label",{},["Total volunteer hours",hr]),h("label",{},["People reached",re]),
+      h("button",{type:"button",className:"btn",text:"Create summary",on:{click:function(){
+        var T=nv(t),V2=nv(vo),H=nv(hr),R=nv(re),s="Impact summary for "+(per.value.trim()||"this period")+"\n\n";
+        if(V2!==null&&T!==null){s+="Our "+V2+(V2===1?" participant":" participants")+" completed "+T+(T===1?" task":" tasks")+".";}else if(T!==null){s+="Our team completed "+T+(T===1?" task":" tasks")+".";}
+        if(H!==null){s+=" Together they contributed "+H+(H===1?" hour":" hours")+" of volunteer time.";}
+        if(R!==null){s+=" Our work reached "+R+(R===1?" person.":" people.");}
+        if(H!==null&&T){s+="\n\nAverage time per task: "+(Math.round(H/T*10)/10)+" hours.";}
+        out.textContent=s;}}}),out,h("p",{className:"meta",text:"The summary uses only the numbers you enter. Check them before sharing."})]));
+  };
+
+  route();
+})();
+</script>
+</body>
+</html>
